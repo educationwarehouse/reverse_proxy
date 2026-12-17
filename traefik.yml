@@ -34,7 +34,12 @@ providers:
     # main help: https://doc.traefik.io/traefik/providers/docker/
     exposedByDefault: false
     network: broker
-    allowEmptyServices: true
+    # Must stay false. With true, a starting or unhealthy container keeps its router
+    # with an empty server, and Traefik answers 500 "unsupported protocol scheme"
+    # (not caught by the error page). With false, that container is dropped and the
+    # request falls through to the fallback-errors router (error-pages/traefik.yml),
+    # which shows the custom error page.
+    allowEmptyServices: false
 
 entryPoints:
   web:

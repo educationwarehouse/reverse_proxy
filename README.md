@@ -26,7 +26,8 @@ ew logs
 
 Traefik.yaml is where most custom configurations are defined, here you can add extra behaviour. 
 More information about Traefik itself can be found here: https://doc.traefik.io/traefik/
-Custom 404 is only active when a service is known, but unrepsonsive (broken conatiner/unhealthy). This html can be editted from within the error pages folder.
+The custom error page is shown when a site has no healthy container: stopped, still starting or unhealthy. Traefik then drops that container and the `fallback-errors` router in `error-pages/traefik.yml` serves the page. Keep `allowEmptyServices: false` in `traefik.yml`, otherwise Traefik answers 500 instead. This html can be editted from within the error pages folder.
+The same page is shown when a backend is unreachable (502, 503, 504), see the `global-errors` middleware in `error-pages/traefik.yml`. Other 5xx responses, such as a 500 from an application, are left alone so applications keep their own error pages and JSON errors.
 
 NOTE: 
 For local certs (multipass, dedicated server behind tailescale etc.) uncomment line 78 in tasks.py --> # mk_certificate(c, domain)

@@ -8,13 +8,22 @@ http:
       service: error-pages
       tls: {}
 
-  # middlewares:
-  #   global-errors:
-  #     errors:
-  #       status:
-  #         - "500-599"
-  #       service: error-pages
-  #       query: "/"
+  middlewares:
+    # Shows the custom page when the backend is unreachable. Traefik keeps the
+    # original status code, only the body changes.
+    #
+    # Only 502/503/504: these are the codes Traefik itself returns when a backend
+    # is down (connection refused, no servers, timeout). Do NOT widen this to 500
+    # or 500-599: that would also replace the own error pages and JSON errors
+    # that applications return on purpose.
+    # Limitation: Traefik cannot tell who sent a 502-504, so an application that
+    # deliberately returns one of these codes gets the custom page as well.
+    global-errors:
+      errors:
+        status:
+          - "502-504"
+        service: error-pages
+        query: "/"
 
   services:
     error-pages:
